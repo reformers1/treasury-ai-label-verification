@@ -3,17 +3,18 @@ from PIL import Image
 import easyocr
 
 st.title("Treasury AI Label Verification")
-
 st.write("Upload a label image and enter application data to verify compliance.")
 
 uploaded_file = st.file_uploader("Upload a label image", type=["jpg", "jpeg", "png"])
 
 if uploaded_file is not None:
-    # Show the image
+    # Load and display image
     image = Image.open(uploaded_file)
     st.image(image, caption="Uploaded Label", use_column_width=True)
 
-    # OCR section
+    # OCR
     st.subheader("Extracted Text (OCR)")
-    extracted_text = pytesseract.image_to_string(image)
-    st.code(extracted_text)
+    reader = easyocr.Reader(['en'])
+    extracted_text = reader.readtext(image, detail=0)
+
+    st.code("\n".join(extracted_text))
